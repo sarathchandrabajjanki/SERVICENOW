@@ -150,7 +150,7 @@ function CreateIncident() {
   const [category, setCategory] = useState("");
 
   const [courseSearch, setCourseSearch] = useState("");
-  const [selectedCourse, setSelectedCourse] = useState(null);
+  const [selectedConpurse, setSelectedCourse] = useState(null);
   const [showCourses, setShowCourses] = useState(false);
 
   const [reason, setReason] = useState("");
