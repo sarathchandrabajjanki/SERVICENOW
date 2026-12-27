@@ -1,13 +1,11 @@
 
 import React from "react";
-import CreateIncident from "./createincident";
-
-
+import CreateIncident from "./CreateIncident.jsx";
 
 function App() {
   return (
     <div>
-      <CreateIncident  />
+      <CreateIncident />
     </div>
   );
 }

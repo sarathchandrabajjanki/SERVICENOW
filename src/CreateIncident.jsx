@@ -13,10 +13,11 @@ import {
   ShieldCheck,
   Mail,
 } from "lucide-react";
+
 import "./CreateIncident.css";
 
 // SAMPLE EMPLOYEE RECORDS
-// Each employee can have either MUID or XUID.
+// Replace these sample records with actual employee information.
 const employees = [
   {
     employeeId: "X293853",
@@ -150,7 +151,7 @@ function CreateIncident() {
   const [category, setCategory] = useState("");
 
   const [courseSearch, setCourseSearch] = useState("");
-  const [selectedConpurse, setSelectedCourse] = useState(null);
+  const [selectedCourse, setSelectedCourse] = useState(null);
   const [showCourses, setShowCourses] = useState(false);
 
   const [reason, setReason] = useState("");
@@ -158,7 +159,7 @@ function CreateIncident() {
   const [activeTab, setActiveTab] = useState("create");
   const [notification, setNotification] = useState("");
 
-  // EMPLOYEE SEARCH: MUID, XUID OR NAME
+  // EMPLOYEE SEARCH: NAME, MUID OR XUID
   const filteredEmployees = useMemo(() => {
     const value = employeeSearch.trim().toLowerCase();
 
@@ -172,7 +173,7 @@ function CreateIncident() {
     );
   }, [employeeSearch]);
 
-  // DEPARTMENT-BASED COURSE SEARCH
+  // COURSE SEARCH BASED ON SELECTED EMPLOYEE DEPARTMENT
   const filteredCourses = useMemo(() => {
     if (!employee) return [];
 
@@ -203,6 +204,7 @@ function CreateIncident() {
     setReason("");
   };
 
+  // SELECT EMPLOYEE
   const selectEmployee = (item) => {
     setEmployee(item);
     setEmployeeSearch(`${item.name} (${item.employeeId})`);
@@ -211,11 +213,13 @@ function CreateIncident() {
     resetDependentFields();
   };
 
+  // SELECT APPLICATION
   const selectApplication = (value) => {
     setApplication(value);
     resetDependentFields();
   };
 
+  // SELECT CATEGORY
   const selectCategory = (value) => {
     setCategory(value);
     setSelectedCourse(null);
@@ -274,7 +278,7 @@ function CreateIncident() {
     setApplication("");
   };
 
-  // APPROVAL ACTIONS
+  // MANAGER AND ADMIN APPROVAL ACTIONS
   const updateRequest = (requestId, action) => {
     setRequests((previous) =>
       previous.map((request) => {
@@ -345,6 +349,8 @@ function CreateIncident() {
 
   return (
     <div className="incident-page">
+
+      {/* HEADER */}
       <header className="top-header">
         <div>
           <h1>IT Service Management</h1>
@@ -364,6 +370,7 @@ function CreateIncident() {
         </div>
       </div>
 
+      {/* NAVIGATION */}
       <nav className="main-tabs">
         <button
           className={activeTab === "create" ? "active" : ""}
@@ -411,7 +418,7 @@ function CreateIncident() {
         </div>
       )}
 
-      {/* CREATE REQUEST */}
+      {/* CREATE REQUEST PAGE */}
       {activeTab === "create" && (
         <form className="content-card" onSubmit={submitRequest}>
           <div className="section-heading">
@@ -420,8 +427,12 @@ function CreateIncident() {
           </div>
 
           <div className="form-grid">
+
+            {/* EMPLOYEE SEARCH */}
             <div className="form-group full-width employee-search">
-              <label>Requested For <span>*</span></label>
+              <label>
+                Requested For <span>*</span>
+              </label>
 
               <div className="search-input">
                 <Search size={18} />
@@ -464,23 +475,26 @@ function CreateIncident() {
               )}
             </div>
 
-            {/* REQUESTER SEES ONLY NAME AND ID */}
-           {employee && (
-  <>
-    <div className="form-group">
-      <label>Employee Name</label>
-      <input value={employee.name} readOnly />
-    </div>
+            {/* ONLY EMPLOYEE NAME AND ID ARE DISPLAYED */}
+            {employee && (
+              <>
+                <div className="form-group">
+                  <label>Employee Name</label>
+                  <input value={employee.name} readOnly />
+                </div>
 
-    <div className="form-group">
-      <label>Employee ID ({employee.idType})</label>
-      <input value={employee.employeeId} readOnly />
-    </div>
-  </>
-)}
+                <div className="form-group">
+                  <label>Employee ID ({employee.idType})</label>
+                  <input value={employee.employeeId} readOnly />
+                </div>
+              </>
+            )}
 
+            {/* APPLICATION */}
             <div className="form-group">
-              <label>Application <span>*</span></label>
+              <label>
+                Application <span>*</span>
+              </label>
 
               <select
                 value={application}
@@ -490,6 +504,7 @@ function CreateIncident() {
                 disabled={!employee}
               >
                 <option value="">Select Application</option>
+
                 {applications.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -498,8 +513,11 @@ function CreateIncident() {
               </select>
             </div>
 
+            {/* CATEGORY */}
             <div className="form-group">
-              <label>Category <span>*</span></label>
+              <label>
+                Category <span>*</span>
+              </label>
 
               <select
                 value={category}
@@ -564,9 +582,7 @@ function CreateIncident() {
                             }}
                           >
                             <strong>{course.title}</strong>
-                            <small>
-                              {course.id} | {course.department}
-                            </small>
+                            <small>{course.id}</small>
                           </button>
                         ))
                       ) : (
@@ -578,25 +594,33 @@ function CreateIncident() {
                   )}
                 </div>
 
-                {/* COURSE DETAILS */}
-               {selectedCourse && (
-  <div className="course-details full-width">
-    <div className="course-header">
-      <div>
-        <span className="course-label">SELECTED COURSE</span>
-        <h3>{selectedCourse.title}</h3>
-        <p>Course ID: {selectedCourse.id}</p>
-      </div>
+                {/* SELECTED COURSE: ONLY NAME AND ID */}
+                {selectedCourse && (
+                  <div className="course-details full-width">
+                    <div className="course-header">
+                      <div>
+                        <span className="course-label">
+                          SELECTED COURSE
+                        </span>
 
-      <span className="active-status">Active</span>
-    </div>
-  </div>
-)}
+                        <h3>{selectedCourse.title}</h3>
+
+                        <p>Course ID: {selectedCourse.id}</p>
+                      </div>
+
+                      <span className="active-status">Active</span>
+                    </div>
+                  </div>
+                )}
               </>
             )}
 
+            {/* REQUEST REASON */}
             <div className="form-group full-width">
-              <label>Request Reason <span>*</span></label>
+              <label>
+                Request Reason <span>*</span>
+              </label>
+
               <textarea
                 rows="4"
                 placeholder="Enter the reason for this request..."
@@ -608,8 +632,10 @@ function CreateIncident() {
 
           <div className="approval-info">
             <ShieldCheck size={20} />
+
             <div>
               <strong>Approval Process</strong>
+
               <p>
                 Course Assignment and Course Removal require Line
                 Manager approval followed by Course Admin approval.
@@ -641,7 +667,7 @@ function CreateIncident() {
         </form>
       )}
 
-      {/* EMPLOYEE LEARNING PAGE */}
+      {/* MY LEARNING PAGE */}
       {activeTab === "employee" && (
         <div className="content-card">
           <div className="section-heading">
@@ -662,11 +688,14 @@ function CreateIncident() {
             employeeCourses.map((request) => (
               <div className="assigned-course" key={request.id}>
                 <GraduationCap size={24} />
+
                 <div>
                   <strong>{request.course.title}</strong>
                   <p>{request.course.id}</p>
+
                   <span className="approved-text">
-                    <CheckCircle size={14} /> Assigned
+                    <CheckCircle size={14} />
+                    Assigned
                   </span>
                 </div>
               </div>
@@ -675,7 +704,7 @@ function CreateIncident() {
         </div>
       )}
 
-      {/* LINE MANAGER */}
+      {/* LINE MANAGER DASHBOARD */}
       {activeTab === "manager" && (
         <div className="content-card">
           <div className="section-heading">
@@ -694,6 +723,7 @@ function CreateIncident() {
 
                 <div className="approval-actions">
                   <button
+                    type="button"
                     className="approve-button"
                     onClick={() =>
                       updateRequest(request.id, "managerApprove")
@@ -704,6 +734,7 @@ function CreateIncident() {
                   </button>
 
                   <button
+                    type="button"
                     className="reject-button"
                     onClick={() =>
                       updateRequest(request.id, "managerReject")
@@ -719,7 +750,7 @@ function CreateIncident() {
         </div>
       )}
 
-      {/* COURSE ADMIN */}
+      {/* COURSE ADMIN DASHBOARD */}
       {activeTab === "admin" && (
         <div className="content-card">
           <div className="section-heading">
@@ -738,6 +769,7 @@ function CreateIncident() {
 
                 <div className="approval-actions">
                   <button
+                    type="button"
                     className="approve-button"
                     onClick={() =>
                       updateRequest(request.id, "adminApprove")
@@ -748,6 +780,7 @@ function CreateIncident() {
                   </button>
 
                   <button
+                    type="button"
                     className="reject-button"
                     onClick={() =>
                       updateRequest(request.id, "adminReject")
@@ -798,6 +831,7 @@ function CreateIncident() {
                     <td>{request.application}</td>
                     <td>{request.category}</td>
                     <td>{request.course?.title || "-"}</td>
+
                     <td>
                       <span
                         className={`status-badge ${getStatusClass(
@@ -818,31 +852,70 @@ function CreateIncident() {
   );
 }
 
-// COMPLETE DETAILS ARE VISIBLE TO MANAGER AND ADMIN ONLY.
+// EMPLOYEE DETAILS ARE DISPLAYED IN MANAGER AND ADMIN DASHBOARDS
 function RequestInformation({ request }) {
   return (
     <div className="request-information">
       <div className="request-info-header">
         <h4>{request.employee.name}</h4>
+
         <span className="status-badge pending">
           {request.status}
         </span>
       </div>
 
       <div className="request-info-grid">
-        <p><strong>Request ID:</strong> {request.id}</p>
-        <p><strong>Employee ID:</strong> {request.employee.employeeId}</p>
-        <p><strong>ID Type:</strong> {request.employee.idType}</p>
-        <p><strong>Domain:</strong> {request.employee.domain}</p>
-        <p><strong>Department:</strong> {request.employee.department}</p>
-        <p><strong>Line Manager:</strong> {request.employee.manager}</p>
-        <p><strong>Manager Email:</strong> {request.employee.managerEmail}</p>
-        <p><strong>Application:</strong> {request.application}</p>
-        <p><strong>Category:</strong> {request.category}</p>
-        <p><strong>Course:</strong> {request.course?.title || "-"}</p>
-        <p><strong>Course ID:</strong> {request.course?.id || "-"}</p>
-        <p><strong>Course Admin:</strong> {request.course?.adminName || "-"}</p>
-        <p><strong>Admin Email:</strong> {request.course?.adminEmail || "-"}</p>
+        <p>
+          <strong>Request ID:</strong> {request.id}
+        </p>
+
+        <p>
+          <strong>Employee ID:</strong> {request.employee.employeeId}
+        </p>
+
+        <p>
+          <strong>ID Type:</strong> {request.employee.idType}
+        </p>
+
+        <p>
+          <strong>Domain:</strong> {request.employee.domain}
+        </p>
+
+        <p>
+          <strong>Department:</strong> {request.employee.department}
+        </p>
+
+        <p>
+          <strong>Line Manager:</strong> {request.employee.manager}
+        </p>
+
+        <p>
+          <strong>Manager Email:</strong> {request.employee.managerEmail}
+        </p>
+
+        <p>
+          <strong>Application:</strong> {request.application}
+        </p>
+
+        <p>
+          <strong>Category:</strong> {request.category}
+        </p>
+
+        <p>
+          <strong>Course:</strong> {request.course?.title || "-"}
+        </p>
+
+        <p>
+          <strong>Course ID:</strong> {request.course?.id || "-"}
+        </p>
+
+        <p>
+          <strong>Course Admin:</strong> {request.course?.adminName || "-"}
+        </p>
+
+        <p>
+          <strong>Admin Email:</strong> {request.course?.adminEmail || "-"}
+        </p>
       </div>
 
       <div className="request-reason">
@@ -854,6 +927,7 @@ function RequestInformation({ request }) {
         <div className={request.managerApproved ? "completed" : "current"}>
           <CheckCircle size={16} />
           Line Manager
+
           <small>
             {request.managerApproved ? "Approved" : "Pending"}
           </small>
@@ -862,6 +936,7 @@ function RequestInformation({ request }) {
         <div className={request.adminApproved ? "completed" : "current"}>
           <CheckCircle size={16} />
           Course Admin
+
           <small>
             {request.adminApproved ? "Approved" : "Pending"}
           </small>
